@@ -1,0 +1,188 @@
+@ReWear_API_HostAddress = http://localhost:5007
+@ReWear_API_Token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQ2FybG9zIEFsYmVydG8iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjYXJsb3NAcmV3ZWFyLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlRhc2Fkb3IiLCJleHAiOjE3ODYwMTE0OTIsImlzcyI6IlJlV2VhckFQSSIsImF1ZCI6IlJlV2VhckNsaWVudCJ9.fn1Gek2u_BHHsaoeyh_RsANBbdmfwzNXCP1eHukjlAI
+GET {{ReWear_API_HostAddress}}/api/clients/clientes
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+GET {{ReWear_API_HostAddress}}/api/clients/clientes/21
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+POST {{ReWear_API_HostAddress}}/api/clients HTTP/1.1
+Accept: application/json
+Content-Type: application/json
+
+{
+"nombre" : "Lidia",
+"apellido" : "Morillo",
+"email" : "lmorillo@rewear.com",
+"telefono" : "809-965-2234",
+"direccion" : "Villa Mella",
+"contrasena" : "lmorillo21",
+"estado" : "Activo"
+}
+
+###
+POST {{ReWear_API_HostAddress}}/api/auth/employee-login
+Content-Type: application/json
+
+{
+"email" : "carlos@rewear.com",
+"contrasena" : "654321"
+}
+
+###
+POST {{ReWear_API_HostAddress}}/api/auth/client-login
+Content-Type: application/json
+
+{
+"email" : "lmorillo@rewear.com",
+"contrasena" : "lmorillo21"
+}
+
+###
+GET {{ReWear_API_HostAddress}}/api/auth/me
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+### Endpoints for CartController
+GET {{ReWear_API_HostAddress}}/api/cart/items
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+POST {{ReWear_API_HostAddress}}/api/cart/items
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+Content-Type: application/json
+
+{
+  "CartId": 20,
+  "ArticleId": 1,
+  "quantity": 1
+}
+
+###
+GET {{ReWear_API_HostAddress}}/api/cart/3
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+GET {{ReWear_API_HostAddress}}/api/cart/client/21
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+POST {{ReWear_API_HostAddress}}/api/cart/checkout
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+Content-Type: application/json
+
+{
+  "CartId": 4
+}
+
+### Endpoints for CategoriesController
+GET {{ReWear_API_HostAddress}}/api/category/categorias
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+###
+GET {{ReWear_API_HostAddress}}/api/category/categorias/1
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+POST {{ReWear_API_HostAddress}}/api/category/categorias
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+Content-Type: application/json
+
+{
+  "Name": "Categoria Eliminar",
+  "Description": "Prueba de categoria para eliminar"
+}
+
+###
+PUT {{ReWear_API_HostAddress}}/api/category/categorias/1
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+Content-Type: application/json
+
+{
+  "Id_categoria": 18,
+  "Name": "Prueba Actualizada",
+  "Description": "Prueba de categoria actualizada"
+}
+
+###
+DELETE {{ReWear_API_HostAddress}}/api/category/categorias/1
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+### Endpoints for ArticlesController
+GET {{ReWear_API_HostAddress}}/api/article/articulos
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+GET {{ReWear_API_HostAddress}}/api/article/articulos/5
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+POST {{ReWear_API_HostAddress}}/api/article/articulos
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+Content-Type: application/json
+
+{
+  "Name": "Prueba de Artículo Nuevo",
+  "Description": "Prueba de artículo para crear 05/08/26",
+  "Price": 19.99,
+  "PhysicalState": "Nuevo",
+  "CategoryId": 7,
+  "OwnerId": 2
+}
+
+###
+PUT {{ReWear_API_HostAddress}}/api/article/articulos/23
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+Content-Type: application/json
+
+{
+  "Name": "Prueba de Artículo Actualizado",
+  "Description": "Prueba de artículo para actualizar",
+  "Price": 29.99,
+  "PhysicalState": "Usado",
+  "CategoryId": 8,
+  "OwnerId": 3
+}
+
+### Endpoints de Empleados
+GET {{ReWear_API_HostAddress}}/api/auth/employee-me
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+GET {{ReWear_API_HostAddress}}/api/order/my-orders/21
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+GET {{ReWear_API_HostAddress}}/api/order
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+GET {{ReWear_API_HostAddress}}/api/dashboard
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
+###
+GET {{ReWear_API_HostAddress}}/api/owner
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+
