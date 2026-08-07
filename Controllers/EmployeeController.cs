@@ -46,7 +46,11 @@ public class EmployeeController : ControllerBase
                 Nombre = reader["nombre"],
                 Apellido = reader["apellido"],
                 Email = reader["email"],
-                Estado = reader["estado_laboral"]
+                Telefono = reader["telefono"],
+                Direccion = reader["direccion"],
+                Estado = reader["estado_laboral"],
+                RolId = reader["id_rol"],
+                Rol = reader["nombre_rol"]
             });
         }
 
@@ -89,7 +93,8 @@ public class EmployeeController : ControllerBase
             Telefono = reader["telefono"],
             Direccion = reader["direccion"],
             Estado = reader["estado_laboral"],
-            RolId = reader["id_rol"]
+            RolId = reader["id_rol"],
+            Rol = reader["nombre_rol"]
         });
     }
 

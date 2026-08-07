@@ -4,6 +4,7 @@ using ReWear.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,5 +82,18 @@ app.UseAuthorization();
 
 //Habilitar controllers
 app.MapControllers();
+
+//Otras configuraciones
+app.UseStaticFiles();
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(
+            Directory.GetCurrentDirectory(),
+            "uploads")),
+
+    RequestPath = "/uploads"
+});
 
 app.Run();

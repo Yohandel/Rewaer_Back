@@ -45,7 +45,10 @@ public class ArticleController : ControllerBase
                 CategoryName = reader["nombre_categoria"].ToString(),
                 Stock = Convert.ToInt32(reader["stock"]),
                 Owner = reader["propietario"].ToString(),
-                OwnerId = Convert.ToInt32(reader["id_propietario"])
+                estado = reader["estado"].ToString(),
+                OwnerId = Convert.ToInt32(reader["id_propietario"]),
+                ImagenUrl = reader["imagen_url"] == DBNull.Value
+                 ? null : reader["imagen_url"].ToString(),
             });
         }
 
@@ -79,7 +82,9 @@ public class ArticleController : ControllerBase
                 CategoryName = reader["nombre_categoria"].ToString(),
                 Stock = Convert.ToInt32(reader["stock"]),
                 Owner = reader["propietario"].ToString(),
-                OwnerId = Convert.ToInt32(reader["id_propietario"])
+                OwnerId = Convert.ToInt32(reader["id_propietario"]),
+                ImagenUrl = reader["imagen_url"] == DBNull.Value
+                 ? null : reader["imagen_url"].ToString()
             };
 
             return Ok(articulo);
@@ -107,7 +112,13 @@ public class ArticleController : ControllerBase
         await connection.OpenAsync();
         await command.ExecuteNonQueryAsync();
 
-        return Ok(new { Message = "Artículo creado exitosamente." });
+        var newId = Convert.ToInt32(
+       await command.ExecuteScalarAsync());
+
+        return Ok(new
+        {
+            id = newId
+        });
     }
     [Authorize]
     [HttpPut("articulos/{id}")]
@@ -136,5 +147,162 @@ public class ArticleController : ControllerBase
         }
 
         return Ok(new { Message = "Artículo actualizado exitosamente." });
+    }
+
+    [HttpPost("{id}/image")]
+    public async Task<IActionResult> UploadImage(
+      int id,
+      IFormFile image)
+    {
+        if (image == null || image.Length == 0)
+        {
+            return BadRequest(new
+            {
+                message = "Image is required."
+            });
+        }
+
+        var allowedExtensions = new[]
+        {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".webp"
+    };
+
+        var extension =
+            Path.GetExtension(image.FileName)
+                .ToLowerInvariant();
+
+        if (!allowedExtensions.Contains(extension))
+        {
+            return BadRequest(new
+            {
+                message = "Only JPG, JPEG, PNG and WEBP are allowed."
+            });
+        }
+
+        const long maxSize = 5 * 1024 * 1024;
+
+        if (image.Length > maxSize)
+        {
+            return BadRequest(new
+            {
+                message = "Maximum size is 5MB."
+            });
+        }
+
+        var folder =
+            Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "uploads",
+                "products");
+
+        if (!Directory.Exists(folder))
+        {
+            Directory.CreateDirectory(folder);
+        }
+
+        // Buscar imagen anterior
+        string? oldImage = null;
+
+        using (var connection = new SqlConnection(
+            _configuration.GetConnectionString("DefaultConnection")))
+        {
+            await connection.OpenAsync();
+
+            var cmd = new SqlCommand(
+                "SELECT imagen_url FROM Articulo WHERE id_articulo=@Id",
+                connection);
+
+            cmd.Parameters.AddWithValue("@Id", id);
+
+            oldImage =
+                await cmd.ExecuteScalarAsync() as string;
+        }
+
+        // Eliminar imagen anterior
+        if (!string.IsNullOrWhiteSpace(oldImage))
+        {
+            var oldPath =
+                Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    oldImage.TrimStart('/')
+                        .Replace('/', Path.DirectorySeparatorChar));
+
+            if (System.IO.File.Exists(oldPath))
+            {
+                System.IO.File.Delete(oldPath);
+            }
+        }
+
+        var uniqueName =
+            $"{id}_{Guid.NewGuid():N}{extension}";
+
+        var fullPath =
+            Path.Combine(folder, uniqueName);
+
+        using (var stream =
+            new FileStream(fullPath, FileMode.Create))
+        {
+            await image.CopyToAsync(stream);
+        }
+
+        var imageUrl =
+            $"/uploads/products/{uniqueName}";
+
+        using (var connection = new SqlConnection(
+            _configuration.GetConnectionString("DefaultConnection")))
+        {
+            await connection.OpenAsync();
+
+            var cmd = new SqlCommand(
+                @"UPDATE Articulo
+              SET imagen_url=@Url
+              WHERE id_articulo=@Id",
+                connection);
+
+            cmd.Parameters.AddWithValue("@Url", imageUrl);
+            cmd.Parameters.AddWithValue("@Id", id);
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        return Ok(new
+        {
+            imageUrl
+        });
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteArticle(int id)
+    {
+        try
+        {
+            using SqlConnection connection = new(
+                _configuration.GetConnectionString("DefaultConnection"));
+
+            using SqlCommand command = new(
+                "sp_DesactivarArticulo",
+                connection);
+
+            command.CommandType = CommandType.StoredProcedure;
+            command.Parameters.AddWithValue("@Id_articulo", id);
+
+            await connection.OpenAsync();
+            await command.ExecuteNonQueryAsync();
+
+            return Ok(new
+            {
+                message = "Artículo eliminado correctamente."
+            });
+        }
+        catch (SqlException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }

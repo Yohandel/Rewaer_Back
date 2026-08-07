@@ -68,3 +68,4 @@ D:\Projects\ReWear.API\bin\Debug\net10.0\BCrypt-Net-Next.dll
 D:\Projects\ReWear.API\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
 D:\Projects\ReWear.API\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
 D:\Projects\ReWear.API\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+D:\Projects\ReWear.API\obj\Debug\net10.0\ReWear.API.sourcelink.json

@@ -26,7 +26,7 @@ public class CartRepository
             CommandType.StoredProcedure;
 
         command.Parameters.AddWithValue(
-            "@Id_carrito",
+            "@id_carrito",
             dto.CartId);
 
         command.Parameters.AddWithValue(

@@ -1,6 +1,6 @@
 public class ArticleResponse
 {
-   public int Id { get; set; }
+    public int Id { get; set; }
 
     public string Name { get; set; } = string.Empty;
 
@@ -18,4 +18,9 @@ public class ArticleResponse
 
     public string Owner { get; set; } = string.Empty;
     public int OwnerId { get; set; }
+
+    public string? ImagenUrl { get; set; }
+    public string? estado { get; set; }
+
+    
 }

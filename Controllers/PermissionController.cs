@@ -152,11 +152,7 @@ public class PermissionController : ControllerBase
 
             await command.ExecuteNonQueryAsync();
 
-            return Ok(new
-            {
-                message =
-                    "Permiso asignado correctamente"
-            });
+            return Ok("Permiso asignado correctamente");
         }
         catch (SqlException ex)
         {
@@ -196,7 +192,7 @@ public class PermissionController : ControllerBase
 
             await command.ExecuteNonQueryAsync();
 
-            return NoContent();
+            return Ok("Permiso Removido");
         }
         catch (SqlException ex)
         {
@@ -210,7 +206,7 @@ public class PermissionController : ControllerBase
 
     [HttpGet("employee/{id}")]
     public async Task<IActionResult>
-GetEmployeePermissions(int id)
+    GetEmployeePermissions(int id)
     {
         var permissions = new List<object>();
 

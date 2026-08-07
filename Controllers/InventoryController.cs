@@ -19,7 +19,7 @@ public class InventoryController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetInventory()
     {
-        var permissions = new List<object>();
+        var inventory = new List<object>();
 
         using SqlConnection connection = new(
             _configuration.GetConnectionString(
@@ -39,15 +39,17 @@ public class InventoryController : ControllerBase
 
         while (await reader.ReadAsync())
         {
-            permissions.Add(new
+            inventory.Add(new
             {
                 Id = reader["id_inventario"],
-                Nombre = reader["nombre_permiso"],
-                Descripcion = reader["descripcion"]
+                Cantidad = reader["cantidad"],
+                Ubicacion = reader["ubicacion_almacen"],
+                ArticuloId = reader["id_articulo"],
+                Articulo = reader["articulo_nombre"]
             });
         }
 
-        return Ok(permissions);
+        return Ok(inventory);
     }
 
     [HttpPost]
@@ -83,7 +85,7 @@ public class InventoryController : ControllerBase
 
     }
 
-    [HttpPut]
+    [HttpPut("{id}")]
     public async Task<ActionResult> UpdateInventory(int id, [FromBody] Inventory inventory)
     {
         try
@@ -92,7 +94,7 @@ public class InventoryController : ControllerBase
                 _configuration.GetConnectionString("DefaultConnection")
             );
 
-            using SqlCommand command =  new(
+            using SqlCommand command = new(
                 "sp_ActualizarInventario",
                 connection
             );
@@ -107,11 +109,11 @@ public class InventoryController : ControllerBase
         }
         catch (SqlException ex)
         {
-            
+
             return BadRequest(new
             {
                 message = ex.Message
-                
+
             });
         }
     }
@@ -125,11 +127,19 @@ public class InventoryController : ControllerBase
             return BadRequest(new { message = "La cantidad a descontar debe ser mayor a cero." });
         }
 
+        if (request.id_articulo <= 0)
+        {
+            return BadRequest(new
+            {
+                message = "Artículo inválido."
+            });
+        }
+
         try
         {
             // Llamada al método de tu repositorio
             await _repository.ReduceInventory(request.id_articulo, request.cantidad);
-            
+
             return Ok(new { message = "Stock reducido correctamente." });
         }
         catch (SqlException ex)
