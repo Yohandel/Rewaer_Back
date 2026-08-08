@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ReWear.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c80dadc31c351e501559b591bc3fa40ad7e1d612")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ad07effe72f8de452116c7f29c5d8749eb6fa970")]
 [assembly: System.Reflection.AssemblyProductAttribute("ReWear.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ReWear.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
