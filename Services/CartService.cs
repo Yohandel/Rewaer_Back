@@ -67,44 +67,19 @@ public class CartService
         await _repository.RemoveItem(cartDetailId);
     }
 
-    public async Task Checkout(int cartId, int clientId)
+    public async Task Checkout(
+     int cartId,
+     int clientId)
     {
-        var items =
-            await _repository.GetCartItems(cartId);
-
-        if (!items.Any())
-        {
-            throw new Exception(
-                "El carrito está vacío");
-        }
-
-        decimal total =
-            items.Sum(x => x.Subtotal);
-
-        var orderId =
-            await _repository.CreateOrder(
-                clientId,
-                total);
-
-        foreach (var item in items)
-        {
-            await _repository.CreateOrderDetail(
-                orderId,
-                item.ArticleId,
-                item.Quantity,
-                item.Price);
-
-            await _repository.ReduceInventory(
-                item.ArticleId,
-                item.Quantity);
-        }
+        await _repository.Checkout(
+            cartId,
+            clientId);
     }
-
 
     public async Task<CartDto?> GetCartByClient(
     int clientId)
-{
-    return await _repository
-        .GetCartByClient(clientId);
-}
+    {
+        return await _repository
+            .GetCartByClient(clientId);
+    }
 }

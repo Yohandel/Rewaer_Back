@@ -45,7 +45,7 @@ public class OrderController : ControllerBase
         {
             orders.Add(new
             {
-                IdPedido = reader["id_pedido"],
+                PedidoId = reader["id_pedido"],
                 IdCliente = reader["id_cliente"],
                 Fecha = reader["fecha_pedido"],
                 Total = reader["total"],
@@ -86,7 +86,7 @@ public class OrderController : ControllerBase
 
         return Ok(new
         {
-            Id = reader["id_pedido"],
+            PedidoId = reader["id_pedido"],
             Cliente = reader["id_cliente"],
             Fecha = reader["fecha_pedido"],
             Total = reader["total"],
@@ -207,7 +207,7 @@ public class OrderController : ControllerBase
                 PedidoId = reader["id_pedido"],
                 Total = reader["total"],
                 Estado = reader["estado"],
-                Fecha = reader["fecha_pedido"]
+                Fecha = reader["fecha_pedido"],
             });
         }
 

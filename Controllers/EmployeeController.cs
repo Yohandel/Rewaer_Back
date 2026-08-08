@@ -103,62 +103,35 @@ public class EmployeeController : ControllerBase
     public async Task<IActionResult> CreateEmployee(
     [FromBody] Employee employee)
     {
-        employee.contrasena =
-            BCrypt.Net.BCrypt.HashPassword(
-                employee.contrasena);
+        employee.contrasena = BCrypt.Net.BCrypt.HashPassword(employee.contrasena);
 
-        using SqlConnection connection = new(
-            _configuration.GetConnectionString(
-                "DefaultConnection"));
+        using SqlConnection connection = new(_configuration.GetConnectionString("DefaultConnection"));
 
-        using SqlCommand command = new(
-            "sp_InsertarEmpleado",
-            connection);
+        using SqlCommand command = new("sp_InsertarEmpleado", connection);
 
-        command.CommandType =
-            CommandType.StoredProcedure;
+        command.CommandType = CommandType.StoredProcedure;
 
-        command.Parameters.AddWithValue(
-            "@Nombre",
-            employee.nombre);
+        command.Parameters.AddWithValue("@Nombre", employee.nombre);
 
-        command.Parameters.AddWithValue(
-            "@Apellido",
-            employee.apellido);
+        command.Parameters.AddWithValue("@Apellido", employee.apellido);
 
-        command.Parameters.AddWithValue(
-            "@Email",
-            employee.email);
+        command.Parameters.AddWithValue("@Email", employee.email);
 
-        command.Parameters.AddWithValue(
-            "@Telefono",
-            employee.telefono);
+        command.Parameters.AddWithValue("@Telefono", employee.telefono);
 
-        command.Parameters.AddWithValue(
-            "@Contrasena",
-            employee.contrasena);
+        command.Parameters.AddWithValue("@Contrasena", employee.contrasena);
 
-        command.Parameters.AddWithValue(
-            "@Fecha_ingreso",
-            employee.fecha_ingreso);
+        command.Parameters.AddWithValue("@Estado_laboral", employee.estado_laboral);
 
-        command.Parameters.AddWithValue(
-            "@Estado_laboral",
-            employee.estado_laboral);
+        command.Parameters.AddWithValue("@Id_rol", employee.id_rol);
 
-        command.Parameters.AddWithValue(
-            "@Id_rol",
-            employee.id_rol);
-
-        command.Parameters.AddWithValue(
-            "@Direccion",
-            employee.direccion);
+        command.Parameters.AddWithValue("@Direccion", employee.direccion);
 
         await connection.OpenAsync();
 
         await command.ExecuteNonQueryAsync();
 
-        return Ok();
+        return Ok("Empleado Creado");
     }
 
     [HttpPut("{id}")]

@@ -1,5 +1,5 @@
 @ReWear_API_HostAddress = http://localhost:5007
-@ReWear_API_Token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQ2FybG9zIEFsYmVydG8iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjYXJsb3NAcmV3ZWFyLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlRhc2Fkb3IiLCJleHAiOjE3ODYxMTU3MDgsImlzcyI6IlJlV2VhckFQSSIsImF1ZCI6IlJlV2VhckNsaWVudCJ9.camywfnDErXB2an1EA2s3z-RJd5Ue6AKIsRTO6xxeTM
+@ReWear_API_Token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIxIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6IkxpZGlhIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvZW1haWxhZGRyZXNzIjoibG1vcmlsbG9AcmV3ZWFyLmNvbSIsImV4cCI6MTc4NjE1MzMzMiwiaXNzIjoiUmVXZWFyQVBJIiwiYXVkIjoiUmVXZWFyQ2xpZW50In0.JfFsMjDcV6iaxipkhnQFPpCW2whzVIQxUGHfkW9v1us
 GET {{ReWear_API_HostAddress}}/api/clients/clientes
 Accept: application/json
 Authorization: Bearer {{ReWear_API_Token}}
@@ -138,12 +138,12 @@ Authorization: Bearer {{ReWear_API_Token}}
 Content-Type: application/json
 
 {
-  "Name": "Prueba de Artículo Nuevo",
-  "Description": "Prueba de artículo para crear 05/08/26",
-  "Price": 19.99,
-  "PhysicalState": "Nuevo",
+  "Name": "Computadora MSI 3",
+  "Description": "Laptop gamer MSI",
+  "Price": 300,
+  "PhysicalState": "Como nuevo",
   "CategoryId": 7,
-  "OwnerId": 2
+  "OwnerId": 8
 }
 
 ###
@@ -167,7 +167,24 @@ Accept: application/json
 Authorization: Bearer {{ReWear_API_Token}}
 
 ###
-GET {{ReWear_API_HostAddress}}/api/order/my-orders/21
+POST  {{ReWear_API_HostAddress}}/api/employee
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+Content-Type: application/json
+
+{
+  "Nombre": "Carlos",
+  "Apellido": "Abreu",
+  "Email": "cabreu@rewaer.com",
+  "Telefono": "809-541-3300",
+  "Contrasena": "123456",
+  "Estado_laboral": "Activo",
+  "Id_rol":4,
+  "Direccion":"Herrera"
+}
+
+###
+GET {{ReWear_API_HostAddress}}/api/order/my-orders/23
 Accept: application/json
 Authorization: Bearer {{ReWear_API_Token}}
 

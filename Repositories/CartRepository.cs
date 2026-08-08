@@ -307,47 +307,118 @@ public class CartRepository
 
     public async Task<CartDto?> GetCartByClient(
     int clientId)
-{
-    using var connection =
-        _factory.CreateConnection();
-
-    using var command =
-        new SqlCommand(
-            "sp_ObtenerCarritoCliente",
-            connection);
-
-    command.CommandType =
-        CommandType.StoredProcedure;
-
-    command.Parameters.AddWithValue(
-        "@Id_cliente",
-        clientId);
-
-    await connection.OpenAsync();
-
-    using var reader =
-        await command.ExecuteReaderAsync();
-
-    if (await reader.ReadAsync())
     {
-        return new CartDto
+        using var connection =
+            _factory.CreateConnection();
+
+        using var command =
+            new SqlCommand(
+                "sp_ObtenerCarritoCliente",
+                connection);
+
+        command.CommandType =
+            CommandType.StoredProcedure;
+
+        command.Parameters.AddWithValue(
+            "@Id_cliente",
+            clientId);
+
+        await connection.OpenAsync();
+
+        using var reader =
+            await command.ExecuteReaderAsync();
+
+        if (await reader.ReadAsync())
         {
-            CartId =
-                Convert.ToInt32(
-                    reader["id_carrito"]),
+            return new CartDto
+            {
+                CartId =
+                    Convert.ToInt32(
+                        reader["id_carrito"]),
 
-            ClientId =
-                Convert.ToInt32(
-                    reader["id_cliente"]),
+                ClientId =
+                    Convert.ToInt32(
+                        reader["id_cliente"]),
 
-            CreatedAt =
-                Convert.ToDateTime(
-                    reader["fecha_creacion"])
-        };
+                CreatedAt =
+                    Convert.ToDateTime(
+                        reader["fecha_creacion"])
+            };
+        }
+
+        return null;
     }
 
-    return null;
-}
+    public async Task EmptyCart(
+        int cartId,
+        SqlConnection connection,
+        SqlTransaction transaction)
+    {
+        using var command = new SqlCommand(
+            "sp_VaciarCarrito",
+            connection,
+            transaction);
+
+        command.CommandType =
+            CommandType.StoredProcedure;
+
+        command.Parameters.AddWithValue(
+            "@Id_carrito",
+            cartId);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
+    public async Task Checkout(
+    int cartId,
+    int clientId)
+    {
+        using var connection =
+            _factory.CreateConnection();
+
+        await connection.OpenAsync();
+
+        using var transaction =
+            connection.BeginTransaction();
+
+        try
+        {
+            var items = await GetCartItems(cartId);
+
+            if (!items.Any())
+            {
+                throw new Exception(
+                    "El carrito está vacío");
+            }
+
+            decimal total =
+                items.Sum(x => x.Subtotal);
+
+            var orderId =
+                await CreateOrder(
+                    clientId,
+                    total);
+
+            foreach (var item in items)
+            {
+                await CreateOrderDetail(orderId, item.ArticleId, item.Quantity, item.Price);
+
+                await ReduceInventory(item.ArticleId, item.Quantity);
+            }
+
+            await EmptyCart(
+                cartId,
+                connection,
+                transaction);
+
+            transaction.Commit();
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
 
 }
 

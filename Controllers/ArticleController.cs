@@ -96,6 +96,7 @@ public class ArticleController : ControllerBase
     [HttpPost("articulos")]
     public async Task<IActionResult> CreateArticulo([FromBody] ArticleDto articulo)
     {
+        Console.WriteLine($"Creando artículo: {DateTime.Now}");
         using SqlConnection connection = new(
             _configuration.GetConnectionString("DefaultConnection"));
 
@@ -110,7 +111,6 @@ public class ArticleController : ControllerBase
         command.Parameters.AddWithValue("@Id_propietario", articulo.OwnerId);
 
         await connection.OpenAsync();
-        await command.ExecuteNonQueryAsync();
 
         var newId = Convert.ToInt32(
        await command.ExecuteScalarAsync());
