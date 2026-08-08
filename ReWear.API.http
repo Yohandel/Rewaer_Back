@@ -173,14 +173,14 @@ Authorization: Bearer {{ReWear_API_Token}}
 Content-Type: application/json
 
 {
-  "Nombre": "Carlos",
-  "Apellido": "Abreu",
-  "Email": "cabreu@rewaer.com",
+  "Nombre": "Yohandel",
+  "Apellido": "Cuevas",
+  "Email": "ycuevas@rewearr.com",
   "Telefono": "809-541-3300",
   "Contrasena": "123456",
   "Estado_laboral": "Activo",
-  "Id_rol":4,
-  "Direccion":"Herrera"
+  "Id_rol":1,
+  "Direccion":"Villa Mella"
 }
 
 ###

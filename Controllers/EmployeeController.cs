@@ -7,6 +7,7 @@ using System.Data;
 namespace ReWear.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class EmployeeController : ControllerBase
 {
@@ -150,33 +151,19 @@ public class EmployeeController : ControllerBase
         command.CommandType =
             CommandType.StoredProcedure;
 
-        command.Parameters.AddWithValue(
-            "@Id_empleado",
-            id);
+        command.Parameters.AddWithValue("@Id_empleado", id);
 
-        command.Parameters.AddWithValue(
-            "@Nombre",
-            employee.nombre);
+        command.Parameters.AddWithValue("@Nombre", employee.nombre);
 
-        command.Parameters.AddWithValue(
-            "@Apellido",
-            employee.apellido);
+        command.Parameters.AddWithValue("@Apellido", employee.apellido);
 
-        command.Parameters.AddWithValue(
-            "@Email",
-            employee.email);
+        command.Parameters.AddWithValue("@Email", employee.email);
 
-        command.Parameters.AddWithValue(
-            "@Telefono",
-            employee.telefono);
+        command.Parameters.AddWithValue("@Telefono", employee.telefono);
 
-        command.Parameters.AddWithValue(
-            "@Direccion",
-            employee.direccion);
+        command.Parameters.AddWithValue("@Direccion", employee.direccion);
 
-        command.Parameters.AddWithValue(
-            "@Id_rol",
-            employee.id_rol);
+        command.Parameters.AddWithValue("@Id_rol", employee.id_rol);
 
         await connection.OpenAsync();
 
@@ -204,14 +191,96 @@ public class EmployeeController : ControllerBase
             "@Id_empleado",
             id);
 
-        command.Parameters.AddWithValue(
-            "@Estado",
-            "Inactivo");
-
         await connection.OpenAsync();
 
         await command.ExecuteNonQueryAsync();
 
         return NoContent();
+    }
+
+    [HttpPut("{id}/role")]
+    public async Task<IActionResult> UpdateEmployeeRole(
+    int id,
+    [FromBody] UpdateEmployeeRoleDto dto)
+    {
+        try
+        {
+            using SqlConnection connection = new(
+                _configuration.GetConnectionString(
+                    "DefaultConnection"));
+
+            using SqlCommand command = new(
+                "sp_ActualizarRolEmpleado",
+                connection);
+
+            command.CommandType =
+                CommandType.StoredProcedure;
+
+            command.Parameters.AddWithValue(
+                "@Id_empleado",
+                id);
+
+            command.Parameters.AddWithValue(
+                "@Id_rol",
+                dto.RoleId);
+
+            await connection.OpenAsync();
+
+            await command.ExecuteNonQueryAsync();
+
+            return Ok(new
+            {
+                message =
+                    "Rol actualizado correctamente."
+            });
+        }
+        catch (SqlException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+    }
+
+    [HttpPut("{id}/password")]
+    public async Task<IActionResult> ChangePassword(
+    int id,
+    [FromBody] ChangePasswordDto dto)
+    {
+        try
+        {
+            string passwordHash =
+                BCrypt.Net.BCrypt.HashPassword(
+                    dto.NewPassword);
+
+            using SqlConnection connection = new(_configuration.GetConnectionString("DefaultConnection"));
+
+            using SqlCommand command = new("sp_ActualizarContrasenaEmpleado", connection);
+
+            command.CommandType =
+                CommandType.StoredProcedure;
+
+            command.Parameters.AddWithValue("@Id_empleado", id);
+
+            command.Parameters.AddWithValue("@Contrasena", passwordHash);
+
+            await connection.OpenAsync();
+
+            await command.ExecuteNonQueryAsync();
+
+            return Ok(new
+            {
+                message =
+                    "Contraseña actualizada correctamente."
+            });
+        }
+        catch (SqlException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }
