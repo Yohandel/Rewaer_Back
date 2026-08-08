@@ -41,7 +41,8 @@ public class RoleController : ControllerBase
             {
                 Id = reader["id_rol"],
                 Nombre = reader["nombre_rol"],
-                Descripcion = reader["descripcion"]
+                Descripcion = reader["descripcion"],
+                Estado = reader["estado"]
             });
         }
 
