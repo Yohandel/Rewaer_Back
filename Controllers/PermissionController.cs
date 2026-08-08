@@ -41,7 +41,8 @@ public class PermissionController : ControllerBase
             {
                 Id = reader["id_permiso"],
                 Nombre = reader["nombre_permiso"],
-                Descripcion = reader["descripcion"]
+                Descripcion = reader["descripcion"],
+                Estado = reader["estado"]
             });
         }
 
@@ -79,13 +80,14 @@ public class PermissionController : ControllerBase
         {
             Id = reader["id_permiso"],
             Nombre = reader["nombre_permiso"],
-            Descripcion = reader["descripcion"]
+            Descripcion = reader["descripcion"],
+            Estado = reader["estado"]
         });
     }
 
     [HttpPost]
     public async Task<IActionResult> CreatePermission(
-        [FromBody] Permission permission)
+     [FromBody] Permission permission)
     {
         try
         {
@@ -97,22 +99,21 @@ public class PermissionController : ControllerBase
                 "sp_InsertarPermiso",
                 connection);
 
-            command.CommandType =
-                CommandType.StoredProcedure;
+            command.CommandType = CommandType.StoredProcedure;
 
-            command.Parameters.AddWithValue(
-                "@Nombre_permiso",
-                permission.nombre_permiso);
+            command.Parameters.AddWithValue("@Nombre_permiso", permission.nombre_permiso);
 
-            command.Parameters.AddWithValue(
-                "@Descripcion",
-                permission.descripcion);
+            command.Parameters.AddWithValue("@Descripcion", permission.descripcion);
 
             await connection.OpenAsync();
 
             await command.ExecuteNonQueryAsync();
 
-            return Ok();
+            return Ok(new
+            {
+                message =
+                    "Permiso creado correctamente."
+            });
         }
         catch (SqlException ex)
         {
@@ -247,4 +248,46 @@ public class PermissionController : ControllerBase
 
         return Ok(permissions);
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeletePermission(
+        int id)
+    {
+        try
+        {
+            using SqlConnection connection = new(
+                _configuration.GetConnectionString(
+                    "DefaultConnection"));
+
+            using SqlCommand command = new(
+                "sp_EliminarPermiso",
+                connection);
+
+            command.CommandType =
+                CommandType.StoredProcedure;
+
+            command.Parameters.AddWithValue(
+                "@Id_permiso",
+                id);
+
+            await connection.OpenAsync();
+
+            await command.ExecuteNonQueryAsync();
+
+            return Ok(new
+            {
+                message =
+                    "Permiso eliminado correctamente."
+            });
+        }
+        catch (SqlException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+    }
+
+
 }

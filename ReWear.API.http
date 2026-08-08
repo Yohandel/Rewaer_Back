@@ -212,7 +212,18 @@ GET {{ReWear_API_HostAddress}}/api/Permission/employee/3
 Accept: application/json
 Authorization: Bearer {{ReWear_API_Token}}
 
-### Permisos
+###
+POST {{ReWear_API_HostAddress}}/api/permission
+Accept: application/json
+Authorization: Bearer {{ReWear_API_Token}}
+Content-Type: application/json
+
+{
+  "Nombre_permiso": "Prueba 08/07/26",
+  "Descripcion": "Prueba de permisos"
+}
+
+###
 GET {{ReWear_API_HostAddress}}/api/inventory
 Accept: application/json
 Authorization: Bearer {{ReWear_API_Token}}
