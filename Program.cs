@@ -14,12 +14,14 @@ var builder = WebApplication.CreateBuilder(args);
 //Repositorios
 builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<CartRepository>();
+builder.Services.AddScoped<OrderRepository>();
 
 //Servicios
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<StockService>();
+builder.Services.AddScoped<OrderService>();
 
 //Controllers
 builder.Services.AddControllers();

@@ -8,11 +8,13 @@ using Microsoft.Data.SqlClient;
 public class OrderController : ControllerBase
 {
     private readonly IConfiguration _configuration;
+    private readonly OrderService _orderService;
 
     public OrderController(
-        IConfiguration configuration)
+        IConfiguration configuration, OrderService orderService)
     {
         _configuration = configuration;
+        _orderService = orderService;
     }
 
     [HttpGet]
@@ -139,45 +141,6 @@ public class OrderController : ControllerBase
         return Ok(details);
     }
 
-    [HttpPut("{id}/cancel")]
-    public async Task<IActionResult> CancelOrder(
-    int id)
-    {
-        try
-        {
-            using SqlConnection connection = new(
-                _configuration.GetConnectionString(
-                    "DefaultConnection"));
-
-            using SqlCommand command = new(
-                "sp_CancelarPedido",
-                connection);
-
-            command.CommandType =
-                CommandType.StoredProcedure;
-
-            command.Parameters.AddWithValue(
-                "@Id_pedido",
-                id);
-
-            await connection.OpenAsync();
-
-            await command.ExecuteNonQueryAsync();
-
-            return Ok(new
-            {
-                message =
-                    "Pedido cancelado correctamente"
-            });
-        }
-        catch (SqlException ex)
-        {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
-        }
-    }
 
     [Authorize]
     [HttpGet("my-orders/{id}")]
@@ -211,7 +174,6 @@ public class OrderController : ControllerBase
             });
         }
 
-        Console.WriteLine(orders);
         return Ok(orders);
     }
 
@@ -271,5 +233,28 @@ public class OrderController : ControllerBase
         {
             message = "Pedido entregado"
         });
+    }
+
+    [HttpPut("{id}/cancel")]
+    public async Task<IActionResult> CancelOrder(
+    int id)
+    {
+        try
+        {
+            await _orderService.CancelOrder(id);
+
+            return Ok(new
+            {
+                message =
+                    "Pedido cancelado correctamente."
+            });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }

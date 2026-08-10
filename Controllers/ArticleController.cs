@@ -96,7 +96,6 @@ public class ArticleController : ControllerBase
     [HttpPost("articulos")]
     public async Task<IActionResult> CreateArticulo([FromBody] ArticleDto articulo)
     {
-        Console.WriteLine($"Creando artículo: {DateTime.Now}");
         using SqlConnection connection = new(
             _configuration.GetConnectionString("DefaultConnection"));
 
